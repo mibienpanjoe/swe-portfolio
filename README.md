@@ -4,34 +4,37 @@ Personal portfolio of **PARE Mibienpan Joseph** — software developer & aspirin
 
 ## Features
 
-- **Bilingual** — English / French toggle, persisted per visitor
+- **Bilingual** — static `/` (English) and `/fr/` pages, choice remembered per visitor
 - **Dark / light theme** — dark by default
-- **Live GitHub activity** — contribution heatmap fetched server-side, revalidated daily
+- **GitHub activity** — contribution heatmap fetched at build time, per-day counts on hover or tap
 - **Featured projects** — real screenshots, tech chips with brand icons, GitHub + live links
 - **CV download** and direct contact actions
+- Plain HTML with a few inline scripts (no framework runtime), fast on slow networks
 - Fully responsive, zero console errors, accessible link semantics
 
 ## Stack
 
 | Layer | Choice |
 |---|---|
-| Framework | Next.js (App Router, TypeScript) |
-| Styling | Tailwind CSS + shadcn/ui |
+| Framework | Astro (static output, TypeScript) |
+| Styling | Tailwind CSS v4 |
 | Fonts | Geist Sans / Mono, Instrument Serif |
-| Icons | lucide-react + simple-icons |
-| Theming | next-themes |
+| Icons | @lucide/astro + simple-icons (served as one SVG sprite) |
+| Images | astro:assets (WebP, responsive sizes) |
 | Deploy | Vercel |
 
 ## Structure
 
 ```
 src/
-├── app/            # layout, page, favicon
-├── components/     # nav, hero, education, projects, certifications, toolkit, footer
-│   └── ui/         # shadcn/ui primitives
+├── pages/          # / (EN), /fr/, icons.svg sprite, opengraph-image.png
+├── layouts/        # <head>, fonts, theme and language boot script
+├── components/     # nav, hero, experience, education, projects, certifications, toolkit, footer
+├── assets/images/  # banner, avatar, project covers (optimized at build)
+├── styles/         # Tailwind theme, shared button/chip classes
 └── lib/
     ├── content.ts  # ALL site copy — EN + FR, projects, certs, skills
-    └── github.ts   # contribution heatmap fetcher
+    └── github.ts   # contribution heatmap fetcher (build time)
 ```
 
 All text lives in `src/lib/content.ts` — edit both locales in one place, no component changes needed.
@@ -40,6 +43,7 @@ All text lives in `src/lib/content.ts` — edit both locales in one place, no co
 
 ```bash
 pnpm install
-pnpm dev     # http://localhost:3000
-pnpm build   # production build
+pnpm dev     # http://localhost:4321
+pnpm build   # static site in dist/
+pnpm check   # type check
 ```

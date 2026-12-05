@@ -1,0 +1,151 @@
+---
+import ArrowUpRight from "@lucide/astro/icons/arrow-up-right";
+import Award from "@lucide/astro/icons/award";
+import ChevronDown from "@lucide/astro/icons/chevron-down";
+import FileText from "@lucide/astro/icons/file-text";
+import X from "@lucide/astro/icons/x";
+import SectionHeading from "@/components/SectionHeading.astro";
+import { certifications, ui, type Locale } from "@/lib/content";
+import { button } from "@/lib/styles";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = ui[locale];
+const french = locale === "fr";
+const INITIAL = 6;
+const actionClass =
+  "inline-flex min-h-11 items-center gap-1.5 rounded-md text-xs font-medium underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring";
+const view = french ? "Voir le certificat" : "View certificate";
+const verify = french ? "Vérifier" : "Verify";
+---
+
+<section>
+  <SectionHeading id="certifications" title={t.sections.certifications} />
+  <div class="grid gap-3 sm:grid-cols-2" data-certs>
+    {certifications.map((cert, i) => (
+      <div
+        class="reveal flex items-start gap-3 rounded-xl border border-dashed border-border p-4"
+        hidden={i >= INITIAL}
+        data-extra={i >= INITIAL ? "" : undefined}
+      >
+        <Award aria-hidden="true" class="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+        <div class="min-w-0 flex-1">
+          <p class="text-sm font-medium leading-snug">{cert.name[locale]}</p>
+          <p class="mt-1 font-mono text-xs text-muted-foreground">
+            {cert.issuer} · {cert.date[locale]}
+          </p>
+          {(cert.file || cert.verify) && (
+            <div class="mt-2 flex flex-wrap gap-x-5">
+              {cert.file && (
+                <button
+                  type="button"
+                  class={actionClass}
+                  aria-label={`${view}: ${cert.name[locale]}`}
+                  data-cert-open
+                  data-name={cert.name[locale]}
+                  data-meta={`${cert.issuer} · ${cert.date[locale]}`}
+                  data-file={cert.file}
+                  data-preview={cert.preview}
+                >
+                  <FileText aria-hidden="true" class="size-3.5" />
+                  {view}
+                </button>
+              )}
+              {cert.verify && (
+                <a class={actionClass} href={cert.verify} target="_blank" rel="noreferrer" aria-label={`${verify}: ${cert.name[locale]}`}>
+                  {verify}
+                  <ArrowUpRight aria-hidden="true" class="size-3.5" />
+                </a>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    ))}
+  </div>
+  {certifications.length > INITIAL && (
+    <div class="mt-6 flex justify-center">
+      <button
+        type="button"
+        class={button("outline", "default", "group")}
+        aria-expanded="false"
+        data-certs-toggle
+        data-more={t.certs.showAll.replace("{count}", String(certifications.length))}
+        data-less={t.certs.showLess}
+      >
+        <span data-label>{t.certs.showAll.replace("{count}", String(certifications.length))}</span>
+        <ChevronDown class="size-4 transition-transform group-aria-expanded:rotate-180" />
+      </button>
+    </div>
+  )}
+
+  <dialog
+    aria-labelledby="certificate-title"
+    data-cert-dialog
+    class="fixed m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-5xl overflow-auto rounded-xl border border-border bg-background p-0 text-foreground shadow-xl backdrop:bg-black/70"
+  >
+    <div class="flex items-start justify-between gap-4 border-b border-border p-4">
+      <div>
+        <h3 id="certificate-title" class="text-sm font-semibold" data-cert-name></h3>
+        <p class="mt-1 text-xs text-muted-foreground" data-cert-meta></p>
+      </div>
+      <button
+        type="button"
+        autofocus
+        data-cert-close
+        aria-label={french ? "Fermer le certificat" : "Close certificate"}
+        class="flex size-11 shrink-0 items-center justify-center rounded-md hover:bg-secondary focus-visible:outline-2 focus-visible:outline-ring"
+      >
+        <X aria-hidden="true" class="size-5" />
+      </button>
+    </div>
+    <div data-cert-body></div>
+    <div class="border-t border-border px-4 py-2">
+      <a target="_blank" rel="noreferrer" class={actionClass} data-cert-original>
+        {french ? "Ouvrir le fichier original" : "Open original file"}
+        <ArrowUpRight aria-hidden="true" class="size-3.5" />
+      </a>
+    </div>
+  </dialog>
+</section>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>("[data-certs-toggle]");
+  toggle?.addEventListener("click", () => {
+    const open = toggle.getAttribute("aria-expanded") !== "true";
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.querySelector("[data-label]")!.textContent = open ? toggle.dataset.less! : toggle.dataset.more!;
+    document.querySelectorAll<HTMLElement>("[data-extra]").forEach((el) => (el.hidden = !open));
+  });
+
+  const dialog = document.querySelector<HTMLDialogElement>("[data-cert-dialog]")!;
+  const body = dialog.querySelector<HTMLElement>("[data-cert-body]")!;
+  document.querySelectorAll<HTMLButtonElement>("[data-cert-open]").forEach((btn) =>
+    btn.addEventListener("click", () => {
+      const { name, meta, file, preview } = btn.dataset;
+      dialog.querySelector("[data-cert-name]")!.textContent = name!;
+      dialog.querySelector("[data-cert-meta]")!.textContent = meta!;
+      dialog.querySelector<HTMLAnchorElement>("[data-cert-original]")!.href = file!;
+      // the document loads only when opened
+      if (file!.endsWith(".pdf") && !preview) {
+        const frame = document.createElement("iframe");
+        frame.src = file!;
+        frame.title = name!;
+        frame.className = "h-[60dvh] w-full border-0 bg-white";
+        body.replaceChildren(frame);
+      } else {
+        const img = document.createElement("img");
+        img.src = preview ?? file!;
+        img.alt = name!;
+        img.className = "max-h-[65dvh] w-full bg-white object-contain";
+        body.replaceChildren(img);
+      }
+      dialog.showModal();
+    }),
+  );
+  dialog.querySelector("[data-cert-close]")!.addEventListener("click", () => dialog.close());
+  dialog.addEventListener("close", () => body.replaceChildren());
+</script>

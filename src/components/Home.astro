@@ -1,0 +1,34 @@
+---
+import Certifications from "@/components/Certifications.astro";
+import Education from "@/components/Education.astro";
+import Experience from "@/components/Experience.astro";
+import Footer from "@/components/Footer.astro";
+import Hero from "@/components/Hero.astro";
+import Nav from "@/components/Nav.astro";
+import Projects from "@/components/Projects.astro";
+import Toolkit from "@/components/Toolkit.astro";
+import Layout from "@/layouts/Layout.astro";
+import type { Locale } from "@/lib/content";
+import { getContributions } from "@/lib/github";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+// fetched at build time; a daily rebuild keeps it fresh
+const contributions = await getContributions();
+---
+
+<Layout locale={locale}>
+  <Nav locale={locale} />
+  <main class="mx-auto w-full max-w-3xl flex-1 px-4">
+    <Hero locale={locale} contributions={contributions} />
+    <Experience locale={locale} />
+    <Education locale={locale} />
+    <Projects locale={locale} />
+    <Certifications locale={locale} />
+    <Toolkit locale={locale} />
+    <Footer locale={locale} />
+  </main>
+</Layout>

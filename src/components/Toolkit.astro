@@ -1,0 +1,34 @@
+---
+import SectionHeading from "@/components/SectionHeading.astro";
+import TechIcon from "@/components/TechIcon.astro";
+import { skillGroups, ui, type Locale } from "@/lib/content";
+import { chip } from "@/lib/styles";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = ui[locale];
+---
+
+<section>
+  <SectionHeading id="toolkit" title={t.sections.toolkit} />
+  <div class="grid gap-x-8 gap-y-6 sm:grid-cols-2">
+    {skillGroups.map((group) => (
+      <div class="reveal">
+        <p class="mb-2 font-mono text-xs uppercase tracking-wider text-muted-foreground">
+          {group.label[locale]}
+        </p>
+        <div class="flex flex-wrap gap-1.5">
+          {group.items.map((item) => (
+            <span class={chip}>
+              <TechIcon name={item} />
+              {item}
+            </span>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
