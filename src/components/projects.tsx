@@ -21,7 +21,7 @@ export function Projects() {
         {projects.map((project) => (
           <article
             key={project.id}
-            className="group flex flex-col overflow-hidden rounded-xl border border-dashed border-border transition-colors hover:border-solid hover:border-foreground/30"
+            className="reveal group flex flex-col overflow-hidden rounded-xl border border-dashed border-border transition-colors hover:border-solid hover:border-foreground/30"
           >
             <a
               href={project.live ?? project.github}

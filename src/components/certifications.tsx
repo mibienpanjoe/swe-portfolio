@@ -30,7 +30,7 @@ export function Certifications() {
         {visible.map((cert) => (
           <div
             key={cert.name.en}
-            className="flex items-start gap-3 rounded-xl border border-dashed border-border p-4"
+            className="reveal flex items-start gap-3 rounded-xl border border-dashed border-border p-4"
           >
             <Award aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
             <div className="min-w-0 flex-1">

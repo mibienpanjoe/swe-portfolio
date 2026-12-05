@@ -62,6 +62,7 @@ export const projects: Project[] = [
     name: "Lyn",
     tech: ["Rust", "Tauri", "Svelte", "SQLite"],
     github: "https://github.com/mibienpanjoe/lyn",
+    image: "/images/projects/lyn.jpg",
     gradient: "from-emerald-500/60 via-teal-600/40 to-neutral-900",
     description: {
       en: "Local-first desktop app for developers that captures notes, screenshots and voice memos without breaking flow. Associates captures with their project and Git branch, with a chronological library and local search. Core data stays on your machine.",
@@ -312,7 +313,7 @@ export const certifications: Certification[] = [
 
 export const ui = {
   en: {
-    nav: { experience: "Experience", education: "Education", projects: "Projects", certifications: "Certifications" },
+    nav: { menu: "Menu", toolkit: "Toolkit", experience: "Experience", education: "Education", projects: "Projects", certifications: "Certifications" },
     hero: {
       hireMe: "HIRE ME",
       role: "Fullstack Software Engineer",
@@ -327,6 +328,7 @@ export const ui = {
       cv: "CV",
       contact: "Contact",
       contribTotal: "Total {count} contributions",
+      contribDay: "{count} contributions · {date}",
       less: "Less",
       more: "More",
     },
@@ -362,7 +364,7 @@ export const ui = {
     },
   },
   fr: {
-    nav: { experience: "Expérience", education: "Formation", projects: "Projets", certifications: "Certifications" },
+    nav: { menu: "Menu", toolkit: "Boîte à outils", experience: "Expérience", education: "Formation", projects: "Projets", certifications: "Certifications" },
     hero: {
       hireMe: "EMBAUCHEZ-MOI",
       role: "Ingénieur logiciel full-stack",
@@ -377,6 +379,7 @@ export const ui = {
       cv: "CV",
       contact: "Contacter",
       contribTotal: "Total {count} contributions",
+      contribDay: "{count} contributions · {date}",
       less: "Moins",
       more: "Plus",
     },
