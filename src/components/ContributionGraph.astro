@@ -1,0 +1,157 @@
+---
+import { ui, type Locale } from "@/lib/content";
+import type { ContributionData, ContributionDay } from "@/lib/github";
+
+interface Props {
+  data: ContributionData;
+  locale: Locale;
+}
+
+const { data, locale } = Astro.props;
+const t = ui[locale];
+
+const levelClasses = [
+  "bg-neutral-200 dark:bg-neutral-800",
+  "bg-neutral-400 dark:bg-neutral-600",
+  "bg-neutral-500 dark:bg-neutral-500",
+  "bg-neutral-700 dark:bg-neutral-300",
+  "bg-neutral-950 dark:bg-white",
+];
+
+const monthNames = {
+  en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+  fr: ["Jan", "Fév", "Mar", "Avr", "Mai", "Juin", "Juil", "Août", "Sep", "Oct", "Nov", "Déc"],
+};
+
+const weekday = (d: ContributionDay) => new Date(d.date + "T00:00:00Z").getUTCDay();
+
+const weeks: ContributionDay[][] = [];
+let week: ContributionDay[] = [];
+for (const day of data.days) {
+  if (weekday(day) === 0 && week.length) {
+    weeks.push(week);
+    week = [];
+  }
+  week.push(day);
+}
+if (week.length) weeks.push(week);
+
+const monthLabels: { index: number; label: string }[] = [];
+let lastMonth = -1;
+weeks.forEach((w, i) => {
+  const month = new Date(w[0].date + "T00:00:00Z").getUTCMonth();
+  if (month !== lastMonth) {
+    // skip a label crowded against the previous one
+    const prev = monthLabels[monthLabels.length - 1];
+    if (!prev || i - prev.index >= 3) monthLabels.push({ index: i, label: monthNames[locale][month] });
+    lastMonth = month;
+  }
+});
+
+---
+
+<div class="mt-8" data-graph>
+  <div class="-mt-8 overflow-x-auto pt-8" data-graph-scroller>
+    <div class="relative min-w-[640px]" data-graph-grid data-template={t.hero.contribDay}>
+      <div class="relative mb-1 h-4 font-mono text-[10px] text-muted-foreground">
+        {monthLabels.map((m) => (
+          <span class="absolute" style={`left: ${(m.index / weeks.length) * 100}%`}>{m.label}</span>
+        ))}
+      </div>
+      <div class="flex gap-[3px]" aria-hidden="true">
+        {weeks.map((w) => (
+          <div class="flex flex-1 flex-col gap-[3px]">
+            {Array.from({ length: 7 }, (_, di) => {
+              const day = w.find((d) => weekday(d) === di);
+              return day ? (
+                <div
+                  class={`aspect-square w-full rounded-[2px] transition-shadow data-[active]:ring-1 data-[active]:ring-foreground data-[active]:ring-offset-1 data-[active]:ring-offset-background ${levelClasses[day.level]}`}
+                  data-d={day.date}
+                  data-c={day.count}
+                />
+              ) : (
+                <div class="aspect-square w-full" />
+              );
+            })}
+          </div>
+        ))}
+      </div>
+      <div
+        role="status"
+        hidden
+        data-graph-tip
+        class="pointer-events-none absolute z-10 -translate-y-full whitespace-nowrap rounded-md border border-border bg-popover px-2 py-1 font-mono text-[10px] text-popover-foreground shadow-md"
+      >
+      </div>
+    </div>
+  </div>
+  <div class="mt-2 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] text-muted-foreground">
+    <p>{t.hero.contribTotal.replace("{count}", String(data.total))}</p>
+    <div class="flex items-center gap-1">
+      <span>{t.hero.less}</span>
+      {levelClasses.map((c) => <span class={`size-2.5 rounded-[2px] ${c}`} />)}
+      <span>{t.hero.more}</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  const scroller = document.querySelector<HTMLElement>("[data-graph-scroller]");
+  const grid = document.querySelector<HTMLElement>("[data-graph-grid]");
+  const tip = document.querySelector<HTMLElement>("[data-graph-tip]");
+
+  if (scroller && grid && tip) {
+    // on narrow screens the grid scrolls; start at today, not a year ago,
+    // and keep pinned while fonts settle until the visitor scrolls it
+    let touched = false;
+    const pin = () => {
+      if (!touched) scroller.scrollLeft = scroller.scrollWidth;
+    };
+    pin();
+    new ResizeObserver(pin).observe(grid);
+    scroller.addEventListener("pointerdown", () => (touched = true));
+    scroller.addEventListener("wheel", () => (touched = true), { passive: true });
+
+    const template = grid.dataset.template!;
+    const format = new Intl.DateTimeFormat(document.documentElement.lang === "fr" ? "fr-FR" : "en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      timeZone: "UTC",
+    });
+
+    let active: HTMLElement | null = null;
+    const show = (cell: HTMLElement) => {
+      active?.removeAttribute("data-active");
+      active = cell;
+      cell.setAttribute("data-active", "");
+      const box = grid.getBoundingClientRect();
+      const c = cell.getBoundingClientRect();
+      const x = c.left - box.left + c.width / 2;
+      tip.textContent = template
+        .replace("{count}", cell.dataset.c!)
+        .replace("{date}", format.format(new Date(cell.dataset.d + "T00:00:00Z")));
+      tip.style.left = `${x}px`;
+      tip.style.top = `${c.top - box.top - 6}px`;
+      // keep the bubble inside the grid near either edge
+      tip.style.translate =
+        x < 110 ? "-4px -100%" : x > box.width - 110 ? "calc(-100% + 4px) -100%" : "-50% -100%";
+      tip.hidden = false;
+    };
+    const hide = () => {
+      active?.removeAttribute("data-active");
+      active = null;
+      tip.hidden = true;
+    };
+    const cellFrom = (e: Event) => (e.target as HTMLElement).closest<HTMLElement>("[data-d]");
+    grid.addEventListener("pointerover", (e) => {
+      const cell = cellFrom(e);
+      if (cell) show(cell);
+    });
+    grid.addEventListener("click", (e) => {
+      const cell = cellFrom(e);
+      if (cell) show(cell);
+    });
+    grid.addEventListener("pointerleave", hide);
+  }
+</script>

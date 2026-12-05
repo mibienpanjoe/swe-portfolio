@@ -9,16 +9,21 @@ export type ContributionData = {
   days: ContributionDay[];
 };
 
-export async function getContributions(): Promise<ContributionData | null> {
-  try {
-    const res = await fetch(
-      "https://github-contributions-api.jogruber.de/v4/mibienpanjoe?y=last",
-      { next: { revalidate: 86400 } },
-    );
-    if (!res.ok) return null;
-    const data = await res.json();
-    return { total: data.total.lastYear, days: data.contributions };
-  } catch {
-    return null;
-  }
+let cached: Promise<ContributionData | null> | undefined;
+
+// Runs at build time. EN, FR and the OG image share one request.
+export function getContributions(): Promise<ContributionData | null> {
+  cached ??= (async () => {
+    try {
+      const res = await fetch(
+        "https://github-contributions-api.jogruber.de/v4/mibienpanjoe?y=last",
+      );
+      if (!res.ok) return null;
+      const data = await res.json();
+      return { total: data.total.lastYear, days: data.contributions };
+    } catch {
+      return null;
+    }
+  })();
+  return cached;
 }

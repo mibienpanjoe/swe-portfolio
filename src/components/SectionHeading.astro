@@ -1,0 +1,14 @@
+---
+interface Props {
+  id: string;
+  title: string;
+}
+const { id, title } = Astro.props;
+---
+<div id={id} class="scroll-mt-24 pt-16 pb-8">
+  <p class="mb-1 font-mono text-xs text-muted-foreground">~/{id}</p>
+  <div class="flex items-center gap-6">
+    <h2 class="font-serif text-4xl italic sm:text-5xl">{title}</h2>
+    <div class="h-px flex-1 bg-border" aria-hidden="true"></div>
+  </div>
+</div>

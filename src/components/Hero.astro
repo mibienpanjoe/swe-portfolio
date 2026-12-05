@@ -1,0 +1,117 @@
+---
+import { Image } from "astro:assets";
+import BadgeCheck from "@lucide/astro/icons/badge-check";
+import FileText from "@lucide/astro/icons/file-text";
+import Mail from "@lucide/astro/icons/mail";
+import MapPin from "@lucide/astro/icons/map-pin";
+import Send from "@lucide/astro/icons/send";
+import avatar from "@/assets/images/avatar.jpg";
+import banner from "@/assets/images/banner-hero.jpeg";
+import ContributionGraph from "@/components/ContributionGraph.astro";
+import GithubLogo from "@/components/GithubLogo.astro";
+import TechIcon from "@/components/TechIcon.astro";
+import XLogo from "@/components/XLogo.astro";
+import { links, ui, type Locale } from "@/lib/content";
+import type { ContributionData } from "@/lib/github";
+import { button, outlineChip } from "@/lib/styles";
+
+interface Props {
+  locale: Locale;
+  contributions: ContributionData | null;
+}
+
+const { locale, contributions } = Astro.props;
+const t = ui[locale];
+const bioBadges = ["Go", "TypeScript", "Python"];
+---
+
+<section id="top" class="pt-10">
+  <div class="relative">
+    <div class="overflow-hidden rounded-xl border border-dashed border-border">
+      <Image
+        src={banner}
+        alt=""
+        widths={[768, 1472]}
+        sizes="(max-width: 768px) 100vw, 736px"
+        priority
+        class="h-44 w-full object-cover sm:h-56"
+      />
+    </div>
+    <div class="absolute -bottom-10 left-6 sm:left-10">
+      <Image
+        src={avatar}
+        alt="Portrait of PARE Mibienpan Joseph"
+        width={112}
+        height={112}
+        densities={[1, 2]}
+        priority
+        class="size-24 rounded-2xl border-4 border-background object-cover shadow-lg sm:size-28"
+      />
+    </div>
+    <p
+      aria-hidden="true"
+      class="absolute -bottom-9 left-36 hidden -rotate-6 font-mono text-[10px] tracking-widest text-muted-foreground sm:left-44 sm:block"
+    >
+      ↖ {t.hero.hireMe}
+    </p>
+  </div>
+
+  <div class="mt-14">
+    <h1 class="font-serif text-5xl italic sm:text-6xl">
+      PARE Mibienpan Joseph{" "}
+      <BadgeCheck class="inline size-7 -translate-y-1 fill-sky-500 text-background" />
+    </h1>
+    <p class="mt-2 font-mono text-sm text-muted-foreground">{t.hero.role} · {t.hero.location}</p>
+
+    <p class="mt-6 text-lg leading-relaxed text-muted-foreground">
+      {t.hero.bio1}<strong class="font-semibold text-foreground">{t.hero.bio1Bold}</strong>{t.hero.bio2}<strong class="font-semibold text-foreground">{t.hero.bio2Bold}</strong>{t.hero.bio3}
+      {bioBadges.map((tech, i) => (
+        <>
+          <span class={`${outlineChip} mx-0.5 translate-y-[-1px] gap-1 border-dashed font-mono text-xs`}>
+            <TechIcon name={tech} />
+            {tech}
+          </span>{i < bioBadges.length - 1 && " "}
+        </>
+      ))}{t.hero.bio4}
+    </p>
+
+    <div class="mt-6 flex flex-wrap items-center gap-3">
+      <span class="flex items-center gap-2 font-mono text-xs text-muted-foreground">
+        <span class="relative flex size-2">
+          <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-500 opacity-75 motion-reduce:hidden"></span>
+          <span class="relative inline-flex size-2 rounded-full bg-green-500"></span>
+        </span>
+        {t.hero.available}
+      </span>
+      <span class="flex items-center gap-1 font-mono text-xs text-muted-foreground">
+        <MapPin class="size-3" />
+        {t.hero.location}
+      </span>
+    </div>
+
+    <div class="mt-6 flex flex-wrap gap-3">
+      <a href="/cv.pdf" target="_blank" rel="noreferrer" class={button()}>
+        <FileText class="size-4" />
+        {t.hero.cv}
+      </a>
+      <a href={links.email} class={button("outline")}>
+        <Send class="size-4" />
+        {t.hero.contact}
+      </a>
+    </div>
+
+    <div class="mt-6 flex items-center gap-4 text-muted-foreground">
+      <a href={links.x} target="_blank" rel="noreferrer" aria-label="X (Twitter)" class="transition-colors hover:text-foreground">
+        <XLogo class="size-5" />
+      </a>
+      <a href={links.github} target="_blank" rel="noreferrer" aria-label="GitHub" class="transition-colors hover:text-foreground">
+        <GithubLogo class="size-5" />
+      </a>
+      <a href={links.email} aria-label="Email" class="transition-colors hover:text-foreground">
+        <Mail class="size-5" />
+      </a>
+    </div>
+
+    {contributions && <ContributionGraph data={contributions} locale={locale} />}
+  </div>
+</section>

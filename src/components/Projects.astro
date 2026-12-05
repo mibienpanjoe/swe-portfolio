@@ -1,0 +1,89 @@
+---
+import { Image } from "astro:assets";
+import ArrowUpRight from "@lucide/astro/icons/arrow-up-right";
+import GithubLogo from "@/components/GithubLogo.astro";
+import SectionHeading from "@/components/SectionHeading.astro";
+import TechIcon from "@/components/TechIcon.astro";
+import { links, projects, ui, type Locale } from "@/lib/content";
+import { image } from "@/lib/images";
+import { button, chip } from "@/lib/styles";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = ui[locale];
+---
+
+<section>
+  <SectionHeading id="projects" title={t.sections.projects} />
+  <div class="grid gap-5 sm:grid-cols-2">
+    {projects.map((project) => (
+      <article class="reveal group flex flex-col overflow-hidden rounded-xl border border-dashed border-border transition-colors hover:border-solid hover:border-foreground/30">
+        <a
+          href={project.live ?? project.github}
+          target="_blank"
+          rel="noreferrer"
+          tabindex="-1"
+          aria-hidden="true"
+          class={`relative flex h-36 items-end overflow-hidden bg-gradient-to-br p-4 ${project.gradient}`}
+        >
+          {project.image ? (
+            <Image
+              src={image(project.image)}
+              alt=""
+              widths={[400, 680]}
+              sizes="(max-width: 640px) 100vw, 336px"
+              class="absolute inset-0 size-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]"
+            />
+          ) : (
+            <span class="font-mono text-xl font-semibold text-white drop-shadow-sm">{project.name}</span>
+          )}
+        </a>
+        <div class="flex flex-1 flex-col p-4">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-semibold">{project.name}</h3>
+            <div class="flex shrink-0 gap-1">
+              <a
+                href={project.github}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`${project.name}: ${t.projects.code}`}
+                class={button("ghost", "icon")}
+              >
+                <GithubLogo class="size-4" />
+              </a>
+              {project.live && (
+                <a
+                  href={project.live}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`${project.name}: ${t.projects.live}`}
+                  class={button("ghost", "icon")}
+                >
+                  <ArrowUpRight class="size-4" />
+                </a>
+              )}
+            </div>
+          </div>
+          <p class="mt-1 flex-1 text-sm leading-relaxed text-muted-foreground">{project.description[locale]}</p>
+          <div class="mt-3 flex flex-wrap gap-1.5">
+            {project.tech.map((tech) => (
+              <span class={`${chip} text-[10px]`}>
+                <TechIcon name={tech} class="size-2.5" />
+                {tech}
+              </span>
+            ))}
+          </div>
+        </div>
+      </article>
+    ))}
+  </div>
+  <div class="mt-8 flex justify-center">
+    <a href={`${links.github}?tab=repositories`} target="_blank" rel="noreferrer" class={button("outline")}>
+      {t.projects.viewAll}
+      <ArrowUpRight class="size-4" />
+    </a>
+  </div>
+</section>

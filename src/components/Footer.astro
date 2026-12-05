@@ -1,0 +1,46 @@
+---
+import { Image } from "astro:assets";
+import Mail from "@lucide/astro/icons/mail";
+import glitch from "@/assets/images/banner-glitch.jpeg";
+import GithubLogo from "@/components/GithubLogo.astro";
+import XLogo from "@/components/XLogo.astro";
+import { links, ui, type Locale } from "@/lib/content";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = ui[locale];
+---
+
+<footer class="mt-20">
+  <div class="relative overflow-hidden rounded-xl border border-dashed border-border">
+    <Image
+      src={glitch}
+      alt=""
+      widths={[480, 735]}
+      sizes="(max-width: 768px) 100vw, 736px"
+      class="h-28 w-full object-cover object-[25%_center] opacity-70"
+    />
+    <p class="absolute inset-0 flex items-center justify-center px-6 text-center font-mono text-xs text-white/90 [text-shadow:0_1px_4px_rgba(0,0,0,0.9)]">
+      {t.footer.offCourt}
+    </p>
+  </div>
+  <div class="flex flex-col items-center gap-3 py-10 text-center">
+    <div class="flex gap-4 text-muted-foreground">
+      <a href={links.github} target="_blank" rel="noreferrer" aria-label="GitHub" class="transition-colors hover:text-foreground">
+        <GithubLogo class="size-4" />
+      </a>
+      <a href={links.x} target="_blank" rel="noreferrer" aria-label="X (Twitter)" class="transition-colors hover:text-foreground">
+        <XLogo class="size-4" />
+      </a>
+      <a href={links.email} aria-label="Email" class="transition-colors hover:text-foreground">
+        <Mail class="size-4" />
+      </a>
+    </div>
+    <p class="font-mono text-xs text-muted-foreground">
+      © {new Date().getFullYear()} PARE Mibienpan Joseph. {t.footer.rights}
+    </p>
+  </div>
+</footer>

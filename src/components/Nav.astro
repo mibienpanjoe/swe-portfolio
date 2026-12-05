@@ -1,0 +1,147 @@
+---
+import { Image } from "astro:assets";
+import Menu from "@lucide/astro/icons/menu";
+import Moon from "@lucide/astro/icons/moon";
+import Sun from "@lucide/astro/icons/sun";
+import X from "@lucide/astro/icons/x";
+import lMark from "@/assets/images/l-mark.png";
+import { ui, type Locale } from "@/lib/content";
+import { button } from "@/lib/styles";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = ui[locale];
+const sections = ["experience", "education", "projects", "certifications", "toolkit"] as const;
+const other = locale === "en" ? "fr" : "en";
+---
+
+<header class="sticky top-0 z-50 border-b border-dashed border-border/60 bg-background/80 backdrop-blur-md">
+  <nav class="mx-auto flex max-w-3xl items-center gap-5 px-4 py-3">
+    <a href="#top" class="shrink-0" data-close-menu>
+      <Image src={lMark} alt="PARE Mibienpan Joseph" width={28} height={28} class="dark:invert" />
+    </a>
+    <div class="hidden items-center gap-4 text-sm text-muted-foreground sm:flex">
+      {sections.map((id) => (
+        <a
+          href={`#${id}`}
+          data-section-link={id}
+          class="relative py-1 transition-colors hover:text-foreground aria-[current]:text-foreground aria-[current]:after:absolute aria-[current]:after:inset-x-0 aria-[current]:after:-bottom-[13px] aria-[current]:after:h-px aria-[current]:after:bg-foreground"
+        >
+          {t.nav[id]}
+        </a>
+      ))}
+    </div>
+    <div class="ml-auto flex items-center gap-1">
+      <a
+        href={other === "fr" ? "/fr/" : "/"}
+        hreflang={other}
+        lang={other}
+        data-locale={other}
+        class={button("ghost", "sm", "font-mono text-xs")}
+        aria-label={locale === "en" ? "Passer en français" : "Switch to English"}
+      >
+        {other.toUpperCase()}
+      </a>
+      <button type="button" class={button("ghost", "icon")} data-theme-toggle aria-label="Toggle theme">
+        <Sun class="hidden size-4 dark:block" />
+        <Moon class="size-4 dark:hidden" />
+      </button>
+      <button
+        type="button"
+        class={button("ghost", "icon", "group sm:hidden")}
+        aria-label={t.nav.menu}
+        aria-expanded="false"
+        aria-controls="mobile-nav"
+        data-menu-toggle
+      >
+        <Menu class="size-4 group-aria-expanded:hidden" />
+        <X class="hidden size-4 group-aria-expanded:block" />
+      </button>
+    </div>
+  </nav>
+  <div id="mobile-nav" hidden class="border-t border-dashed border-border/60 sm:hidden">
+    <ul class="mx-auto max-w-3xl px-4 py-2">
+      {sections.map((id) => (
+        <li>
+          <a
+            href={`#${id}`}
+            data-section-link={id}
+            data-close-menu
+            class="flex min-h-11 items-center justify-between font-mono text-sm text-muted-foreground transition-colors hover:text-foreground aria-[current]:text-foreground"
+          >
+            <span>~/{id}</span>
+            <span class="font-sans">{t.nav[id]}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</header>
+
+<script>
+  const sections = ["experience", "education", "projects", "certifications", "toolkit"];
+  const links = document.querySelectorAll<HTMLAnchorElement>("[data-section-link]");
+
+  // underline the section whose heading last crossed the top third of the screen
+  let frame = 0;
+  function update() {
+    frame = 0;
+    const line = window.innerHeight / 3;
+    let current: string | null = null;
+    for (const id of sections) {
+      const el = document.getElementById(id);
+      if (el && el.getBoundingClientRect().top <= line) current = id;
+    }
+    // at the very bottom the last short section never reaches the line
+    if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 4) {
+      current = sections[sections.length - 1];
+    }
+    for (const link of links) {
+      if (link.dataset.sectionLink === current) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    }
+  }
+  const schedule = () => {
+    if (!frame) frame = requestAnimationFrame(update);
+  };
+  update();
+  addEventListener("scroll", schedule, { passive: true });
+  addEventListener("resize", schedule);
+
+  // phone menu
+  const toggle = document.querySelector<HTMLButtonElement>("[data-menu-toggle]")!;
+  const panel = document.getElementById("mobile-nav")!;
+  function setOpen(open: boolean) {
+    panel.hidden = !open;
+    toggle.setAttribute("aria-expanded", String(open));
+  }
+  toggle.addEventListener("click", () => setOpen(panel.hidden));
+  document.querySelectorAll("[data-close-menu]").forEach((el) =>
+    el.addEventListener("click", () => setOpen(false)),
+  );
+  addEventListener("keydown", (e) => {
+    if (e.key === "Escape") setOpen(false);
+  });
+
+  // theme: the class on <html> is the source of truth, set before paint
+  document.querySelector("[data-theme-toggle]")!.addEventListener("click", () => {
+    const dark = !document.documentElement.classList.contains("dark");
+    document.documentElement.classList.toggle("dark", dark);
+    try {
+      localStorage.setItem("theme", dark ? "dark" : "light");
+    } catch {}
+  });
+
+  // remember the language choice, carry the current section across
+  document.querySelectorAll<HTMLAnchorElement>("[data-locale]").forEach((a) =>
+    a.addEventListener("click", () => {
+      try {
+        localStorage.setItem("locale", a.dataset.locale!);
+      } catch {}
+      a.href = a.pathname + location.hash;
+    }),
+  );
+</script>

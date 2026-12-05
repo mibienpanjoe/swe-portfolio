@@ -1,0 +1,22 @@
+---
+import { iconId, icons, isDarkHex } from "@/lib/tech-icons";
+
+interface Props {
+  name: string;
+  class?: string;
+}
+
+const { name, class: className = "" } = Astro.props;
+const icon = icons[name];
+---
+
+{icon && (
+  <svg
+    viewBox="0 0 24 24"
+    fill={`#${icon.hex}`}
+    aria-hidden="true"
+    class={`size-3 shrink-0 ${isDarkHex(icon.hex) ? "dark:invert" : ""} ${className}`}
+  >
+    <use href={`/icons.svg#${iconId(name)}`} />
+  </svg>
+)}
