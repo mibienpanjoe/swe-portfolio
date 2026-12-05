@@ -1,6 +1,6 @@
 # swe-portfolio
 
-Personal portfolio of **PARE Mibienpan Joseph** — software developer & aspiring software engineer from Burkina Faso. Built to showcase my skills, education, certifications and the projects I'm most proud of.
+Personal portfolio of **PARE Mibienpan Joseph** —  AI/ML & software engineer from Burkina Faso. Built to showcase my skills, education, certifications and the projects I'm most proud of.
 
 ## Features
 
