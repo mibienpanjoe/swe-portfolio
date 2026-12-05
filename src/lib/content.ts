@@ -81,16 +81,80 @@ export const projects: Project[] = [
     },
   },
   {
-    id: "stipen",
-    name: "Stipen",
-    tech: ["Rust", "Node.js", "AI Agents", "Ratatui"],
-    github: "https://github.com/mibienpanjoe/stipen",
-    image: "/images/projects/scholar-ops.png",
-    gradient: "from-rose-500/60 via-red-600/40 to-neutral-900",
+    id: "self-driving-car",
+    name: "Self-Driving-Car",
+    tech: ["JavaScript", "Neural Networks"],
+    github: "https://github.com/mibienpanjoe/Self-Driving-Car",
+    live: "https://drivingcar.vercel.app",
+    image: "/images/projects/self-driving-car.jpg",
+    gradient: "from-yellow-500/60 via-amber-600/40 to-neutral-900",
     description: {
-      en: "AI scholarship assistant for the terminal that checks eligibility, scores opportunities against your profile and tracks application deadlines. Includes a Rust dashboard, with your profile and tracker stored locally.",
-      fr: "Assistant IA de recherche de bourses en terminal qui vérifie l’éligibilité, évalue les opportunités selon votre profil et suit les échéances de candidature. Comprend un tableau de bord en Rust, avec le profil et le suivi conservés en local.",
+      en: "Autonomous-driving simulation built from scratch: ray-casting sensors feed a custom neural network, evolved by neuroevolution until the car learns to drive through traffic. Live network visualizer, no ML library.",
+      fr: "Simulation de conduite autonome construite de zéro : des capteurs par lancer de rayons alimentent un réseau de neurones maison, entraîné par neuroévolution jusqu’à ce que la voiture apprenne à circuler dans le trafic. Visualisation du réseau en direct, sans bibliothèque de ML.",
     },
+  },
+];
+
+type L = Record<Locale, string>;
+
+export type ExperienceEntry = {
+  id: string;
+  org: string;
+  role: L;
+  team?: L;
+  period: L;
+  current?: boolean;
+  points: L[];
+  tech?: string[];
+};
+
+export const experience: ExperienceEntry[] = [
+  {
+    id: "skullvi",
+    org: "Skullvi",
+    role: { en: "Full-Stack Web Developer Intern", fr: "Stagiaire développeur web full-stack" },
+    period: { en: "Nov 2026 — Mar 2027", fr: "Nov. 2026 — Mars 2027" },
+    current: true,
+    points: [
+      {
+        en: "Developing full-stack features for a French-language gamified e-learning platform (quizzes, courses, AI study assistant) serving students in francophone Africa.",
+        fr: "Développement de fonctionnalités full-stack pour une plateforme d’e-learning gamifiée en français (quiz, cours, assistant d’étude IA) au service des étudiants d’Afrique francophone.",
+      },
+    ],
+  },
+  {
+    id: "goai",
+    org: "GO AI Corporation",
+    role: { en: "Intern, Data Science, AI & IoT", fr: "Stagiaire, Data Science, IA & IoT" },
+    team: { en: "Ouagadougou", fr: "Ouagadougou" },
+    period: { en: "Jul — Sep 2026", fr: "Juil. — Sept. 2026" },
+    points: [
+      {
+        en: "Built features for AfrikOpps, an opportunity-intelligence platform tracking jobs and public tenders across six African countries, with a WhatsApp AI agent.",
+        fr: "Développement de fonctionnalités pour AfrikOpps, plateforme de veille qui suit offres d’emploi et appels d’offres publics dans six pays africains, avec un agent IA WhatsApp.",
+      },
+      {
+        en: "Designed the business-consortium module and its Deal Room (document versioning, coverage matrix, conflict alerts) and a four-axis partner-compatibility score.",
+        fr: "Conception du module de consortium d’entreprises et de sa Deal Room (versionnage de documents, matrice de couverture, alertes de conflit) et d’un score de compatibilité partenaire sur quatre axes.",
+      },
+      {
+        en: "Reworked the delivery-tracking engine after a user-experience review.",
+        fr: "Refonte du moteur de suivi des livrables après une revue de l’expérience utilisateur.",
+      },
+    ],
+    tech: ["Python", "FastAPI", "PostgreSQL", "Next.js", "TypeScript", "pytest"],
+  },
+  {
+    id: "matrix",
+    org: "Matrix Programming Club, BIT",
+    role: { en: "Member & Mentor", fr: "Membre & mentor" },
+    period: { en: "Community", fr: "Communauté" },
+    points: [
+      {
+        en: "Mentor younger students starting in programming, helping them choose what to learn and progress.",
+        fr: "J’accompagne les étudiants qui débutent en programmation : choisir quoi apprendre et progresser.",
+      },
+    ],
   },
 ];
 
@@ -104,7 +168,7 @@ export const skillGroups: SkillGroup[] = [
   {
     id: "languages",
     label: { en: "Languages", fr: "Langages" },
-    items: ["Go", "Python", "TypeScript", "Rust", "C"],
+    items: ["Python", "Go", "TypeScript", "Rust", "C", "Java"],
   },
   {
     id: "web",
@@ -125,6 +189,11 @@ export const skillGroups: SkillGroup[] = [
     id: "cloud",
     label: { en: "Cloud & DevOps", fr: "Cloud & DevOps" },
     items: ["Docker", "AWS", "CI/CD", "Terraform", "Linux", "Git & GitHub"],
+  },
+  {
+    id: "vision",
+    label: { en: "ML & Computer Vision", fr: "ML & vision par ordinateur" },
+    items: ["PyTorch", "OpenCV", "scikit-image", "scikit-learn", "Gradio", "Object Detection", "Image Restoration", "Grad-CAM", "Calibration"],
   },
   {
     id: "ai",
@@ -148,6 +217,16 @@ export type Certification = {
 };
 
 export const certifications: Certification[] = [
+  {
+    name: { en: "Understanding Machine Learning", fr: "Comprendre le machine learning" },
+    issuer: "DataCamp",
+    date: { en: "November 2026", fr: "Novembre 2026" },
+  },
+  {
+    name: { en: "Understanding Artificial Intelligence", fr: "Comprendre l’intelligence artificielle" },
+    issuer: "DataCamp",
+    date: { en: "November 2026", fr: "Novembre 2026" },
+  },
   {
     name: { en: "Learn AWS", fr: "Apprendre AWS" },
     file: "/certificates/bootdev-aws.png",
@@ -233,16 +312,16 @@ export const certifications: Certification[] = [
 
 export const ui = {
   en: {
-    nav: { education: "Education", projects: "Projects", certifications: "Certifications" },
+    nav: { experience: "Experience", education: "Education", projects: "Projects", certifications: "Certifications" },
     hero: {
       hireMe: "HIRE ME",
       role: "Fullstack Software Engineer",
-      bio1: "I'm a software developer who builds ",
-      bio1Bold: "AI-powered products",
-      bio2: " end to end: from ",
-      bio2Bold: "Go CLIs and terminal UIs",
-      bio3: " to full-stack web apps with ",
-      bio4: ". Focused on agentic systems that do real work for real people.",
+      bio1: "Final-year Computer Science student who builds ",
+      bio1Bold: "AI systems end to end",
+      bio2: ": from ",
+      bio2Bold: "computer-vision research on robust perception",
+      bio3: " to production full-stack apps in ",
+      bio4: ". Two industry internships so far, shipping production software.",
       location: "Burkina Faso",
       available: "Available for work",
       cv: "CV",
@@ -253,6 +332,7 @@ export const ui = {
     },
     sections: {
       toolkit: "Toolkit",
+      experience: "Experience",
       education: "Education",
       certifications: "Certifications",
       projects: "Projects",
@@ -269,6 +349,8 @@ export const ui = {
       ],
       coursework: "Relevant coursework",
     },
+    certs: { showAll: "Show all {count}", showLess: "Show less" },
+    experience: { now: "Now" },
     projects: {
       viewAll: "View all projects",
       code: "Code",
@@ -280,16 +362,16 @@ export const ui = {
     },
   },
   fr: {
-    nav: { education: "Éducation", projects: "Projets", certifications: "Certifications" },
+    nav: { experience: "Expérience", education: "Formation", projects: "Projets", certifications: "Certifications" },
     hero: {
       hireMe: "EMBAUCHEZ-MOI",
       role: "Ingénieur logiciel full-stack",
-      bio1: "Je suis un développeur logiciel qui construit des ",
-      bio1Bold: "produits propulsés par l'IA",
-      bio2: " de bout en bout : des ",
-      bio2Bold: "CLI Go et interfaces terminal",
-      bio3: " aux applications web full-stack avec ",
-      bio4: ". Concentré sur des systèmes agentiques qui font un vrai travail pour de vraies personnes.",
+      bio1: "Étudiant en dernière année d’informatique, je construis des ",
+      bio1Bold: "systèmes d’IA de bout en bout",
+      bio2: " : de la ",
+      bio2Bold: "recherche en vision par ordinateur sur la perception robuste",
+      bio3: " aux applications full-stack en production en ",
+      bio4: ". Deux stages en entreprise, à livrer du logiciel en production.",
       location: "Burkina Faso",
       available: "Disponible pour un poste",
       cv: "CV",
@@ -300,7 +382,8 @@ export const ui = {
     },
     sections: {
       toolkit: "Boîte à outils",
-      education: "Éducation",
+      experience: "Expérience",
+      education: "Formation",
       certifications: "Certifications",
       projects: "Projets",
     },
@@ -316,6 +399,8 @@ export const ui = {
       ],
       coursework: "Cours pertinents",
     },
+    certs: { showAll: "Voir les {count}", showLess: "Réduire" },
+    experience: { now: "En cours" },
     projects: {
       viewAll: "Voir tous les projets",
       code: "Code",
