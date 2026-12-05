@@ -15,7 +15,7 @@ export function Experience() {
       <SectionHeading id="experience" path="experience" title={t.sections.experience} />
       <ol className="relative space-y-8 border-l border-dashed border-border pl-6">
         {experience.map((job) => (
-          <li key={job.id} className="relative">
+          <li key={job.id} className="reveal relative">
             <span
               aria-hidden
               className={`absolute top-1.5 -left-[29px] size-2.5 rounded-full border-2 border-background ${

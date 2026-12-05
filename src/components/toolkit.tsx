@@ -15,7 +15,7 @@ export function Toolkit() {
       <SectionHeading id="toolkit" path="toolkit" title={t.sections.toolkit} />
       <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
         {skillGroups.map((group) => (
-          <div key={group.id}>
+          <div key={group.id} className="reveal">
             <p className="mb-2 font-mono text-xs uppercase tracking-wider text-muted-foreground">
               {group.label[locale]}
             </p>

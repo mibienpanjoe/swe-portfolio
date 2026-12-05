@@ -13,7 +13,7 @@ export function Education() {
   return (
     <section>
       <SectionHeading id="education" path="education" title={t.sections.education} />
-      <div className="rounded-xl border border-dashed border-border p-5">
+      <div className="reveal rounded-xl border border-dashed border-border p-5">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div className="flex items-center gap-3">
             <div className="flex size-10 items-center justify-center rounded-lg border border-dashed border-border bg-secondary/50">
