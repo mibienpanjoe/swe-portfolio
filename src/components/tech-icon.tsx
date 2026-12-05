@@ -31,6 +31,12 @@ siNodedotjs,
   siWhatsapp,
   siVuedotjs,
   siAngular,
+  siPytorch,
+  siOpencv,
+  siScikitlearn,
+  siGradio,
+  siPytest,
+  siHuggingface,
   type SimpleIcon,
 } from "simple-icons";
 import { cn } from "@/lib/utils";
@@ -68,6 +74,12 @@ const icons: Record<string, SimpleIcon> = {
   Anthropic: siAnthropic,
   Ratatui: siRatatui,
   "WhatsApp API": siWhatsapp,
+  PyTorch: siPytorch,
+  OpenCV: siOpencv,
+  "scikit-learn": siScikitlearn,
+  Gradio: siGradio,
+  pytest: siPytest,
+  "Hugging Face": siHuggingface,
 };
 
 function isDarkHex(hex: string) {

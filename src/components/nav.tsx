@@ -14,7 +14,7 @@ export function Nav() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-dashed border-border/60 bg-background/80 backdrop-blur-md">
-      <nav className="mx-auto flex max-w-3xl items-center gap-5 px-4 py-3">
+      <nav className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-3 sm:gap-5">
         <a href="#top" className="shrink-0">
           <Image
             src="/images/l-mark.png"
@@ -24,9 +24,9 @@ export function Nav() {
             className="dark:invert"
           />
         </a>
-        <div className="flex items-center gap-4 text-sm text-muted-foreground">
+        <div className="flex min-w-0 items-center gap-3 text-sm text-muted-foreground sm:gap-4">
           <a href="#experience" className="transition-colors hover:text-foreground">
-            {locale === "fr" ? "Expérience" : "Experience"}
+            {t.nav.experience}
           </a>
           <a href="#education" className="hidden transition-colors hover:text-foreground sm:block">
             {t.nav.education}

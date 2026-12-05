@@ -1,16 +1,21 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Award, ArrowUpRight, FileText, X } from "lucide-react";
+import { Award, ArrowUpRight, ChevronDown, FileText, X } from "lucide-react";
 import { SectionHeading } from "@/components/section-heading";
+import { Button } from "@/components/ui/button";
 import { useLocale } from "@/components/providers";
 import { certifications, ui, type Certification } from "@/lib/content";
+
+const INITIAL = 6;
 
 export function Certifications() {
   const { locale } = useLocale();
   const t = ui[locale];
   const dialog = useRef<HTMLDialogElement>(null);
   const [selected, setSelected] = useState<Certification | null>(null);
+  const [expanded, setExpanded] = useState(false);
+  const visible = expanded ? certifications : certifications.slice(0, INITIAL);
   const french = locale === "fr";
   const actionClass = "inline-flex min-h-11 items-center gap-1.5 rounded-md text-xs font-medium underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring";
 
@@ -22,7 +27,7 @@ export function Certifications() {
         title={t.sections.certifications}
       />
       <div className="grid gap-3 sm:grid-cols-2">
-        {certifications.map((cert) => (
+        {visible.map((cert) => (
           <div
             key={cert.name.en}
             className="flex items-start gap-3 rounded-xl border border-dashed border-border p-4"
@@ -61,6 +66,20 @@ export function Certifications() {
           </div>
         ))}
       </div>
+      {certifications.length > INITIAL && (
+        <div className="mt-6 flex justify-center">
+          <Button
+            variant="outline"
+            onClick={() => setExpanded((v) => !v)}
+            aria-expanded={expanded}
+          >
+            {expanded
+              ? t.certs.showLess
+              : t.certs.showAll.replace("{count}", String(certifications.length))}
+            <ChevronDown className={`size-4 transition-transform ${expanded ? "rotate-180" : ""}`} />
+          </Button>
+        </div>
+      )}
       <dialog
         ref={dialog}
         aria-labelledby="certificate-title"
